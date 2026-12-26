@@ -7,7 +7,7 @@
      주문서를 복사하고 "곧 오픈카톡 링크가 연결될 예정입니다." 안내가 뜹니다.
    ============================================================ */
 
-const OPEN_KAKAO_URL = "";
+const OPEN_KAKAO_URL = "https://open.kakao.com/o/sGu4CaIi";
 
 /* 배송 방법 (장바구니에서 선택) */
 const WSC_SHIPPING = [
