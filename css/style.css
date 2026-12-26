@@ -729,3 +729,83 @@ input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--in
 }
 .card-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 18px; }
 .btn:disabled, .text-btn:disabled { opacity: .42; pointer-events: none; }
+
+/* ============================ INQUIRY CARD (그리드 마지막 카드) ============================ */
+.product-card--inquiry {
+  background: #FBF8F2;
+  border: 1.5px dashed var(--border-strong);
+}
+.inquiry-thumb {
+  position: relative; aspect-ratio: 1 / 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(236, 125, 50, .13), transparent 60%),
+    #FBF8F2;
+  border-bottom: 1.5px dashed var(--border-strong);
+}
+.inquiry-plus {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--card); border: 1.5px solid var(--ink); color: var(--ink);
+  display: grid; place-items: center;
+  box-shadow: 0 6px 18px rgba(26, 26, 26, .08);
+  transition: background .2s, color .2s, transform .2s;
+}
+.inquiry-plus svg { width: 26px; height: 26px; }
+.inquiry-kicker { font-size: 9.5px; font-weight: 800; letter-spacing: .2em; color: var(--muted); }
+.inquiry-sub {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.01em;
+}
+.inquiry-sub svg { width: 13px; height: 13px; flex: none; }
+.product-card--inquiry .product-name { letter-spacing: -0.03em; }
+@media (hover: hover) {
+  .product-card--inquiry:hover { border-color: var(--ink); }
+  .product-card--inquiry:hover .inquiry-plus { background: var(--ink); color: #fff; transform: scale(1.06); }
+}
+
+/* ============================ INQUIRY MODAL ============================ */
+.inquiry-panel {
+  grid-template-columns: 1fr;
+  width: min(540px, 100%);
+  height: auto;
+  max-height: min(90dvh, 740px);
+  overflow-y: auto;
+  padding: 30px 28px 26px;
+  -webkit-overflow-scrolling: touch;
+}
+.inquiry-head { padding-right: 34px; }
+.inquiry-title { margin-top: 8px; font-size: 23px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+.inquiry-desc { margin-top: 10px; font-size: 14px; line-height: 1.66; color: var(--ink-soft); }
+.inquiry-form { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.inquiry-form textarea { min-height: 84px; }
+.inquiry-form input[type="text"] { height: 44px; }
+.inquiry-form .btn-block { height: 52px; margin-top: 2px; font-size: 15.5px; }
+
+.inquiry-board { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.inquiry-list-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+.inquiry-list-title span { margin-left: 2px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.inquiry-list {
+  margin-top: 10px; display: flex; flex-direction: column; gap: 8px;
+  max-height: 232px; overflow-y: auto; padding-right: 2px; overscroll-behavior: contain;
+}
+.inquiry-item { background: #FBF8F2; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.inquiry-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.inquiry-item-nick { font-size: 12.5px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.inquiry-item-time { flex: none; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.inquiry-item-content { margin-top: 4px; font-size: 13px; line-height: 1.55; color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.inquiry-empty {
+  padding: 18px 12px; text-align: center; font-size: 12.5px; color: var(--muted);
+  background: #FBF8F2; border: 1px dashed var(--border-strong); border-radius: 12px;
+}
+
+@media (max-width: 560px) {
+  .inquiry-panel { padding: 22px 18px 20px; border-radius: 22px; }
+  .inquiry-title { font-size: 20px; }
+  .inquiry-desc { font-size: 13.5px; }
+  .inquiry-form { margin-top: 14px; gap: 10px; }
+  .inquiry-list { max-height: 196px; }
+  .inquiry-plus { width: 52px; height: 52px; }
+  .inquiry-plus svg { width: 22px; height: 22px; }
+  .inquiry-kicker { font-size: 8.5px; }
+  .inquiry-sub { font-size: 11px; }
+}

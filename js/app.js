@@ -93,6 +93,15 @@
     memoInput: $("#memoInput"),
     modalWarning: $("#modalWarning"),
     addToCartBtn: $("#addToCartBtn"),
+    // inquiry modal (그리드 마지막 문의 카드)
+    inquiryModal: $("#inquiryModal"),
+    inquiryClose: $("#inquiryClose"),
+    inquiryContent: $("#inquiryContent"),
+    inquiryNick: $("#inquiryNick"),
+    inquiryError: $("#inquiryError"),
+    inquirySubmitBtn: $("#inquirySubmitBtn"),
+    inquiryList: $("#inquiryList"),
+    inquiryCount: $("#inquiryCount"),
     // drawer
     drawer: $("#cartDrawer"),
     drawerClose: $("#drawerClose"),
@@ -163,7 +172,7 @@
       ? PRODUCTS
       : PRODUCTS.filter((p) => p.category === state.filter);
 
-    el.productGrid.innerHTML = list.map((p) => {
+    const cards = list.map((p) => {
       const nm = splitName(p.name);
       const badgeClass = p.badge === "소량 커스텀" ? " product-badge--custom" : "";
       const badge = p.badge ? '<span class="product-badge' + badgeClass + '">' + p.badge + "</span>" : "";
@@ -193,6 +202,34 @@
         "</article>"
       );
     }).join("");
+
+    // 전체 보기에서는 맨 마지막에 "다른 상품 추가 문의" 카드 (판매 상품 아님)
+    el.productGrid.innerHTML = cards + (state.filter === "all" ? inquiryCardHTML() : "");
+  }
+
+  function inquiryCardHTML() {
+    const q = (typeof INQUIRY_CARD !== "undefined") ? INQUIRY_CARD : null;
+    if (!q) return "";
+    return (
+      '<article class="product-card product-card--inquiry">' +
+        '<div class="inquiry-thumb" aria-hidden="true">' +
+          '<span class="inquiry-plus">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+          "</span>" +
+          '<span class="inquiry-kicker">CUSTOM ORDER</span>' +
+        "</div>" +
+        '<div class="product-info">' +
+          '<span class="product-cat">' + q.categoryName + "</span>" +
+          '<h3 class="product-name">' + q.title + "</h3>" +
+          '<div class="product-foot">' +
+            '<span class="inquiry-sub">' + q.subtitle +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+            "</span>" +
+          "</div>" +
+        "</div>" +
+        '<button class="card-hit" type="button" data-open-inquiry aria-label="' + q.title + " · " + q.subtitle + ' 문의하기"></button>' +
+      "</article>"
+    );
   }
 
   el.filterBar.addEventListener("click", (e) => {
@@ -205,6 +242,10 @@
   });
 
   el.productGrid.addEventListener("click", (e) => {
+    if (e.target.closest("[data-open-inquiry]")) {
+      openInquiryModal();
+      return;
+    }
     const hit = e.target.closest("[data-open-product]");
     if (!hit) return;
     openProductModal(hit.dataset.openProduct);
@@ -378,6 +419,215 @@
     toast(getColor(colorId).name + " " + p.name + " × " + state.modal.qty + "을(를) 장바구니에 담았어요.");
     openDrawer();
   });
+
+  /* ============================================================
+     INQUIRY MODAL (다른 상품 추가 문의 / 의견 제안)
+     ============================================================ */
+  function anyModalOpen() {
+    return !el.modal.hidden || (el.inquiryModal && !el.inquiryModal.hidden);
+  }
+
+  function openInquiryModal() {
+    if (!el.inquiryModal) return;
+    state.lastFocus = document.activeElement;
+    const q = (typeof INQUIRY_CARD !== "undefined") ? INQUIRY_CARD : null;
+    if (q) {
+      const desc = $(".inquiry-desc", el.inquiryModal);
+      if (desc) desc.textContent = q.description;
+      if (el.inquiryContent && q.placeholder) el.inquiryContent.placeholder = q.placeholder;
+    }
+    el.inquiryError.hidden = true;
+    el.inquiryModal.hidden = false;
+    el.overlay.hidden = false;
+    document.body.classList.add("is-modal-open");
+    lockScroll();
+    loadInquiries();
+    requestAnimationFrame(() => {
+      if (el.inquiryContent) el.inquiryContent.focus({ preventScroll: true });
+    });
+  }
+
+  function closeInquiryModal(skipRestore) {
+    if (!el.inquiryModal) return;
+    el.inquiryModal.hidden = true;
+    if (!anyModalOpen()) {
+      document.body.classList.remove("is-modal-open");
+      if (!el.drawer.classList.contains("is-open")) {
+        el.overlay.hidden = true;
+        document.body.classList.remove("modal-open");
+      }
+    }
+    if (!skipRestore && state.lastFocus && typeof state.lastFocus.focus === "function") {
+      try { state.lastFocus.focus(); } catch (e) {}
+    }
+  }
+
+  /* ---------- inquiry store ----------
+     INQUIRY_API_URL이 있으면 서버(GET 목록 / POST 등록),
+     비어 있으면 같은 브라우저의 localStorage에 저장하는 fallback 어댑터. */
+  const INQUIRY_STORAGE_KEY = "wsc.inquiries.v1";
+  const inquiryApiUrl = (typeof INQUIRY_API_URL === "string") ? INQUIRY_API_URL.trim() : "";
+
+  function normalizeInquiry(it) {
+    if (!it || typeof it !== "object") return null;
+    const content = String(it.content || it.text || it.message || "").trim();
+    if (!content) return null;
+    const createdAt = it.createdAt || it.created_at || it.time || it.date || "";
+    return {
+      id: String(it.id || it._id || (createdAt + "-" + content.slice(0, 12))),
+      content: content,
+      nick: String(it.nick || it.nickname || it.name || "").trim() || "익명",
+      createdAt: createdAt
+    };
+  }
+
+  function sortInquiries(list) {
+    return list.slice().sort((a, b) => {
+      const ta = Date.parse(a.createdAt) || 0;
+      const tb = Date.parse(b.createdAt) || 0;
+      return tb - ta;
+    });
+  }
+
+  const InquiryStore = {
+    mode: inquiryApiUrl ? "api" : "local",
+    async list() {
+      if (inquiryApiUrl) {
+        const res = await fetch(inquiryApiUrl, {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error("INQUIRY GET " + res.status);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : ((data && (data.items || data.inquiries || data.list)) || []);
+        return sortInquiries(rows.map(normalizeInquiry).filter(Boolean));
+      }
+      return sortInquiries(loadJSON(INQUIRY_STORAGE_KEY, []).map(normalizeInquiry).filter(Boolean));
+    },
+    async add(input) {
+      const content = String(input.content || "").trim();
+      const nick = String(input.nick || "").trim() || "익명";
+      if (inquiryApiUrl) {
+        const res = await fetch(inquiryApiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ content: content, nick: nick })
+        });
+        if (!res.ok) throw new Error("INQUIRY POST " + res.status);
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        const merged = Object.assign({ content: content, nick: nick, createdAt: new Date().toISOString() }, data || {});
+        if (data && !data.content) merged.content = content;
+        if (data && !data.nick) merged.nick = nick;
+        return normalizeInquiry(merged);
+      }
+      const entry = {
+        id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        content: content,
+        nick: nick,
+        createdAt: new Date().toISOString()
+      };
+      const list = loadJSON(INQUIRY_STORAGE_KEY, []);
+      list.push(entry);
+      saveJSON(INQUIRY_STORAGE_KEY, list);
+      return normalizeInquiry(entry);
+    }
+  };
+
+  function formatInquiryTime(iso) {
+    const d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return "";
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) {
+      return "오늘 " + hm;
+    }
+    if (d.getFullYear() === now.getFullYear()) {
+      return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + hm;
+    }
+    return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() + ". " + hm;
+  }
+
+  let inquiryList = [];
+  let inquiryLoadFailed = false;
+
+  function renderInquiryList() {
+    if (!el.inquiryList) return;
+    if (el.inquiryCount) el.inquiryCount.textContent = "(" + inquiryList.length + "건)";
+    if (!inquiryList.length) {
+      el.inquiryList.innerHTML = inquiryLoadFailed
+        ? '<li class="inquiry-empty">의견을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</li>'
+        : '<li class="inquiry-empty">아직 남겨진 의견이 없어요. 첫 의견을 남겨 주세요!</li>';
+      return;
+    }
+    el.inquiryList.innerHTML = inquiryList.map((it) =>
+      '<li class="inquiry-item">' +
+        '<div class="inquiry-item-head">' +
+          '<span class="inquiry-item-nick">' + escapeHtml(it.nick) + "</span>" +
+          '<span class="inquiry-item-time">' + escapeHtml(formatInquiryTime(it.createdAt)) + "</span>" +
+        "</div>" +
+        '<p class="inquiry-item-content">' + escapeHtml(it.content) + "</p>" +
+      "</li>"
+    ).join("");
+  }
+
+  async function loadInquiries() {
+    inquiryLoadFailed = false;
+    try {
+      inquiryList = await InquiryStore.list();
+    } catch (e) {
+      inquiryList = [];
+      inquiryLoadFailed = true;
+    }
+    renderInquiryList();
+  }
+
+  function validateInquiry() {
+    if (el.inquiryContent && el.inquiryContent.value.trim()) {
+      el.inquiryError.hidden = true;
+      return true;
+    }
+    el.inquiryError.hidden = false;
+    if (el.inquiryContent) el.inquiryContent.focus();
+    toast("원하시는 상품이나 의견을 먼저 입력해 주세요.");
+    return false;
+  }
+
+  if (el.inquiryContent) {
+    el.inquiryContent.addEventListener("input", () => { el.inquiryError.hidden = true; });
+  }
+
+  if (el.inquirySubmitBtn) {
+    el.inquirySubmitBtn.addEventListener("click", async () => {
+      if (!validateInquiry()) return;
+      const content = el.inquiryContent.value.trim();
+      const nick = el.inquiryNick.value.trim() || "익명";
+      el.inquirySubmitBtn.disabled = true;
+      try {
+        const saved = await InquiryStore.add({ content: content, nick: nick });
+        if (saved) {
+          inquiryList = sortInquiries([saved].concat(inquiryList.filter((it) => it.id !== saved.id)));
+          inquiryLoadFailed = false;
+          renderInquiryList();
+        } else {
+          await loadInquiries();
+        }
+        el.inquiryContent.value = "";
+        el.inquiryNick.value = "";
+        el.inquiryError.hidden = true;
+        if (el.inquiryList) el.inquiryList.scrollTop = 0;
+        toast("의견을 남겨주셨어요! 목록에 등록되었어요.");
+      } catch (e) {
+        toast("의견 등록에 실패했어요. 잠시 후 다시 시도해 주세요.", 3400);
+      } finally {
+        el.inquirySubmitBtn.disabled = false;
+      }
+    });
+  }
+
+  if (el.inquiryClose) el.inquiryClose.addEventListener("click", () => closeInquiryModal());
 
   /* ============================================================
      CART DRAWER
@@ -653,7 +903,7 @@
 
   function closeModal(skipRestore) {
     el.modal.hidden = true;
-    document.body.classList.remove("is-modal-open");
+    if (!anyModalOpen()) document.body.classList.remove("is-modal-open");
     if (!el.drawer.classList.contains("is-open")) {
       el.overlay.hidden = true;
       document.body.classList.remove("modal-open");
@@ -665,6 +915,7 @@
 
   function closeAll() {
     closeModal(true);
+    closeInquiryModal(true);
     closeDrawer();
   }
 
@@ -682,9 +933,11 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (el.drawer.classList.contains("is-open")) { closeDrawer(true); return; }
+      if (el.inquiryModal && !el.inquiryModal.hidden) { closeInquiryModal(); return; }
       if (!el.modal.hidden) { closeModal(); return; }
     }
     if (!el.modal.hidden && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      if (el.inquiryModal && !el.inquiryModal.hidden) return;
       if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
       stepGallery(e.key === "ArrowLeft" ? -1 : 1);
       e.preventDefault();
@@ -712,5 +965,5 @@
   init();
 
   // expose for quick checks
-  window.__wsc = { state: state, calcTotals: calcTotals, buildOrderSheet: buildOrderSheet };
+  window.__wsc = { state: state, calcTotals: calcTotals, buildOrderSheet: buildOrderSheet, InquiryStore: InquiryStore, loadInquiries: loadInquiries };
 })();

@@ -335,6 +335,41 @@
     </div>
   </div>
 
+  <!-- ===================== INQUIRY MODAL ===================== -->
+  <div class="modal" id="inquiryModal" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle" hidden>
+    <div class="modal-panel inquiry-panel" role="document">
+      <button class="modal-close icon-btn" id="inquiryClose" type="button" aria-label="문의 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <div class="inquiry-head">
+        <p class="modal-cat">CUSTOM ORDER · 문의 · 제안</p>
+        <h2 class="inquiry-title" id="inquiryTitle">다른 상품 추가 문의 받습니다</h2>
+        <p class="inquiry-desc">원하시는 카드 액세서리나 추가되었으면 하는 상품을 자유롭게 적어 주세요. 남겨주신 의견은 아래 '남겨진 의견' 목록에 바로 모여요.</p>
+      </div>
+
+      <div class="inquiry-form">
+        <label class="form-field">
+          <span>원하시는 상품 / 의견 <em>(필수)</em></span>
+          <textarea id="inquiryContent" rows="3" placeholder="예) 원피스 카드용 스탠드, 특정 슬랩 규격 범퍼, 새로운 색상 등"></textarea>
+        </label>
+        <label class="form-field">
+          <span>닉네임 <em>(선택 · 비우면 익명)</em></span>
+          <input type="text" id="inquiryNick" placeholder="예) 우성 / 탑로더 용품 관심" maxlength="20" autocomplete="nickname" />
+        </label>
+
+        <p class="modal-warning inquiry-error" id="inquiryError" hidden>원하시는 상품이나 의견을 먼저 입력해 주세요.</p>
+
+        <button class="btn btn-dark btn-block" id="inquirySubmitBtn" type="button">의견 남기기</button>
+      </div>
+
+      <section class="inquiry-board" aria-labelledby="inquiryListTitle">
+        <h3 class="inquiry-list-title" id="inquiryListTitle">남겨진 의견 <span id="inquiryCount">(0건)</span></h3>
+        <ul class="inquiry-list" id="inquiryList" aria-live="polite"></ul>
+      </section>
+    </div>
+  </div>
+
   <!-- ===================== CART DRAWER ===================== -->
   <aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
     <header class="drawer-head">
