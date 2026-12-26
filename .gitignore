@@ -1,0 +1,12 @@
+# Python / 서버 로컬 산출물
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+server/data/
+*.sqlite3
+.env
+
+# OS / 에디터
+.DS_Store
+Thumbs.db

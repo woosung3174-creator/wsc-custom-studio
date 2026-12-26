@@ -30,17 +30,34 @@ const INQUIRY_API_URL = "";
 - 값을 넣으면 서버 연동: `GET INQUIRY_API_URL`로 목록 조회(배열 또는 `{ items: [...] }`), `POST`로 `{ content, nick }` 등록.
   항목 형식 `{ id, content, nick, createdAt }`, CORS 허용 필요.
 
+### 공용 서버(Render) 연결 준비 완료
+
+모든 방문자가 같은 의견 목록을 보도록 `server/`에 초경량 Flask API와 저장소 루트 `render.yaml`(Render Blueprint)을 준비해 두었습니다.
+자세한 내용·환경변수·로컬 실행법은 [`server/README.md`](server/README.md)를 참고하세요.
+
+1. 원클릭 배포: https://render.com/deploy?repo=https://github.com/woosung3174-creator/wsc-custom-studio
+2. 배포 후 발급된 주소를 `js/config.js`에 입력 (끝에 `/inquiries` 포함):
+   ```js
+   const INQUIRY_API_URL = "https://wsc-inquiry-api.onrender.com/inquiries";
+   ```
+
+- Render 무료 플랜은 15분 유휴 시 절전되며(첫 요청 30~50초 지연 가능), 영구 디스크가 없어 로컬 SQLite 파일은 재배포·재기동 시 초기화될 수 있습니다.
+- 의견을 영구 보관하려면 `DATABASE_URL` 환경변수만 추가하면 PostgreSQL로 자동 전환됩니다 (Render 무료 Postgres는 30일 만료 제약이 있어 기본 구성에서는 제외).
+- 의견 삭제(DELETE)는 `ADMIN_TOKEN` 환경변수를 설정했을 때만 활성화됩니다.
+
 ## 폴더 구조
 
 ```
 index.html            페이지 본문
 css/style.css         스타일 (모바일 퍼스트 반응형)
-js/config.js          OPEN_KAKAO_URL · 배송비 설정
+js/config.js          OPEN_KAKAO_URL · 배송비 · INQUIRY_API_URL 설정
 js/products.js        상품 7종 데이터 (이름·가격·사진·설명)
 js/app.js             필터 · 상세 모달 · 장바구니 · 주문서 로직
 assets/logo.svg       WSC 카드 슬랩 모노그램 로고
 assets/favicon*       파비콘
 assets/images/*.jpg   웹용 상품 사진 (긴 변 최대 1200px, quality 82)
+server/               의견 게시판용 Flask API (Render 무료 플랜용 · server/README.md 참고)
+render.yaml           Render Blueprint (wsc-inquiry-api 웹서비스 정의)
 ```
 
 ## 기능
@@ -50,4 +67,5 @@ assets/images/*.jpg   웹용 상품 사진 (긴 변 최대 1200px, quality 82)
 - 장바구니 드로어: `localStorage` 저장, 수량/삭제, 배송 방법 선택(반값택배 +2,000원 / 일반택배 +4,000원),
   주문서 자동 생성 미리보기 · 복사 · 오픈카톡 전송
 - 다른 상품 추가 문의 카드(그리드 마지막, 전체 필터에서만 표시): 의견 등록 → 모달 안 '남겨진 의견 (N건)' 목록에 최신순 표시
+  (기본은 localStorage 저장, `INQUIRY_API_URL`을 넣으면 Render 서버의 공용 게시판으로 전환)
 - 탑로더 범퍼 갤러리 3장(3색 탑로더 범퍼 · 블랙 탑로더 범퍼 · 포스터 컷), 히어로 메인 사진은 3색 탑로더 범퍼

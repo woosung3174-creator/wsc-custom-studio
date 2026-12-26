@@ -1,0 +1,31 @@
+# WSC · CUSTOM STUDIO — Render Blueprint
+# Render 대시보드에서 New + > Blueprint 를 누르거나 아래 원클릭 링크로 배포합니다.
+#   https://render.com/deploy?repo=https://github.com/woosung3174-creator/wsc-custom-studio
+#
+# 참고:
+#  - 무료 플랜(plan: free)은 15분 동안 요청이 없으면 절전되며, 무료 웹서비스에는 영구 디스크가 없어
+#    로컬 SQLite(DATA_DIR/inquiries.db)는 재배포·재기동 시 초기화될 수 있습니다.
+#  - 영구 보관이 필요해지면 아래 envVars에 DATABASE_URL 만 추가하면 PostgreSQL로 자동 전환됩니다.
+#    (Render 무료 Postgres는 30일 후 만료 제약이 있어, 기본 구성에서는 포함하지 않았습니다.)
+#  - 의견 삭제(DELETE)를 쓰려면 ADMIN_TOKEN 환경변수를 직접 추가하세요. (미설정 시 삭제 비활성)
+
+services:
+  - type: web
+    name: wsc-inquiry-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ALLOWED_ORIGIN
+        value: https://woosung3174-creator.github.io
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      # - key: ADMIN_TOKEN        # 관리자 삭제용 (선택 · 직접 입력)
+      #   sync: false
+      # - key: DATABASE_URL       # 영구 PostgreSQL을 붙일 때 (선택 · 직접 입력)
+      #   sync: false
