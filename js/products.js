@@ -37,7 +37,9 @@ const PRODUCTS = [
     memoPlaceholder: "예) 탑로더 종류(Ultra PRO 등) 관련 요청",
     warning: null,
     images: [
-      { src: "assets/images/toploader-bumper-1.jpg", alt: "탑로더 범퍼를 장착한 카드 3종" }
+      { src: "assets/images/toploader-bumper-1.jpg", alt: "화이트 · 레드 · 블루 탑로더 범퍼를 장착한 카드 3종" },
+      { src: "assets/images/toploader-bumper-2.jpg", alt: "검은색 탑로더 범퍼를 장착한 팬텀 ex 카드" },
+      { src: "assets/images/toploader-bumper-3.jpg", alt: "탑로더 범퍼를 장착한 카드 3종 (포스터 이미지)" }
     ]
   },
   {
@@ -178,6 +180,16 @@ const PRODUCTS = [
     ]
   }
 ];
+
+/* 상품 그리드 맨 마지막 카드 — 다른 상품 추가 문의 / 의견 제안 (판매 상품 아님) */
+const INQUIRY_CARD = {
+  categoryName: "문의 · 제안",
+  title: "다른 상품 추가 문의 받습니다",
+  subtitle: "주문제작 · 의견 제안",
+  description:
+    "원하시는 카드 액세서리나 추가되었으면 하는 상품을 자유롭게 적어 주세요. 남겨주신 의견은 오픈카톡으로 전달됩니다.",
+  placeholder: "예) 원피스 카드용 스탠드, 특정 슬랩 규격 범퍼, 새로운 색상 등"
+};
 
 /* 포스터 기준 공통 안내 문구 */
 const WSC_INFO = {
