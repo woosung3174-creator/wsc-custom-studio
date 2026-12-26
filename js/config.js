@@ -19,7 +19,7 @@ const OPEN_KAKAO_URL = "https://open.kakao.com/o/sGu4CaIi";
      GET  → 배열 또는 { items: [...] } / 항목: { id, content, nick, createdAt }
      POST → { content, nick } 전송
    ------------------------------------------------------------ */
-const INQUIRY_API_URL = "";
+const INQUIRY_API_URL = "https://wsc-inquiry-api.onrender.com/inquiries";
 
 /* 배송 방법 (장바구니에서 선택) */
 const WSC_SHIPPING = [

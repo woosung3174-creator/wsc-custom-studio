@@ -23,16 +23,17 @@ const OPEN_KAKAO_URL = "https://open.kakao.com/o/xxxxxxxx";
 상품 그리드 맨 마지막 카드(다른 상품 추가 문의 받습니다)의 의견은 `js/config.js`의 `INQUIRY_API_URL`로 저장합니다.
 
 ```js
-const INQUIRY_API_URL = "";
+const INQUIRY_API_URL = "https://wsc-inquiry-api.onrender.com/inquiries";
 ```
 
-- 비어 있을 때(현재): 브라우저 `localStorage`(`wsc.inquiries.v1`)에만 저장됩니다. 같은 브라우저·기기에서는 즉시 등록·확인되지만 다른 사람의 기기와는 공유되지 않습니다.
+- 비어 있으면: 브라우저 `localStorage`(`wsc.inquiries.v1`)에만 저장됩니다. 같은 브라우저·기기에서는 즉시 등록·확인되지만 다른 사람의 기기와는 공유되지 않습니다.
 - 값을 넣으면 서버 연동: `GET INQUIRY_API_URL`로 목록 조회(배열 또는 `{ items: [...] }`), `POST`로 `{ content, nick }` 등록.
   항목 형식 `{ id, content, nick, createdAt }`, CORS 허용 필요.
 
-### 공용 서버(Render) 연결 준비 완료
+### 공용 서버(Render) 연결됨
 
-모든 방문자가 같은 의견 목록을 보도록 `server/`에 초경량 Flask API와 저장소 루트 `render.yaml`(Render Blueprint)을 준비해 두었습니다.
+현재 Render 무료 웹서비스 `wsc-inquiry-api`(싱가포르)에 연결되어 있어 모든 방문자가 같은 의견 목록을 봅니다.
+`server/`의 초경량 Flask API와 저장소 루트 `render.yaml`(Render Blueprint)로 배포했습니다.
 자세한 내용·환경변수·로컬 실행법은 [`server/README.md`](server/README.md)를 참고하세요.
 
 1. 원클릭 배포: https://render.com/deploy?repo=https://github.com/woosung3174-creator/wsc-custom-studio
@@ -67,5 +68,5 @@ render.yaml           Render Blueprint (wsc-inquiry-api 웹서비스 정의)
 - 장바구니 드로어: `localStorage` 저장, 수량/삭제, 배송 방법 선택(반값택배 +2,000원 / 일반택배 +4,000원),
   주문서 자동 생성 미리보기 · 복사 · 오픈카톡 전송
 - 다른 상품 추가 문의 카드(그리드 마지막, 전체 필터에서만 표시): 의견 등록 → 모달 안 '남겨진 의견 (N건)' 목록에 최신순 표시
-  (기본은 localStorage 저장, `INQUIRY_API_URL`을 넣으면 Render 서버의 공용 게시판으로 전환)
+  (`INQUIRY_API_URL`이 비어 있으면 localStorage 저장, 현재는 Render 서버의 공용 게시판에 저장)
 - 탑로더 범퍼 갤러리 3장(3색 탑로더 범퍼 · 블랙 탑로더 범퍼 · 포스터 컷), 히어로 메인 사진은 3색 탑로더 범퍼
