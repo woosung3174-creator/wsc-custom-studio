@@ -809,3 +809,107 @@ input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--in
   .inquiry-kicker { font-size: 8.5px; }
   .inquiry-sub { font-size: 11px; }
 }
+
+/* ============================ PROMO (신년 기념 기간 한정 할인) ============================ */
+:root {
+  --sale: #C2410C;
+  --sale-deep: #9A3412;
+  --sale-soft: #FFF1E6;
+  --sale-border: #F3C9A8;
+}
+
+.promo-banner {
+  background: linear-gradient(90deg, #1A1A1A 0%, #2B2622 52%, #1A1A1A 100%);
+  color: var(--bg);
+  border-bottom: 1px solid rgba(246, 244, 239, .14);
+}
+.promo-banner-inner {
+  max-width: 1160px; margin: 0 auto; padding: 9px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 2px 10px; text-align: center;
+  font-size: 12.5px; line-height: 1.45; letter-spacing: -0.01em;
+}
+.promo-banner-main {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: var(--apricot); font-weight: 800; white-space: nowrap;
+}
+.promo-banner-main::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(236, 125, 50, .24); flex: none;
+}
+.promo-banner-sep { color: #8E8A82; font-weight: 700; }
+.promo-banner-detail { color: #EDEAE3; font-weight: 600; }
+
+/* 취소선 정가 */
+.price-was {
+  display: inline-block; color: var(--muted); font-weight: 600; font-size: 11.5px;
+  text-decoration: line-through; text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(114, 110, 102, .8);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1.25;
+  white-space: nowrap;
+}
+.price-now {
+  display: inline-block; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.price-now.is-sale { color: var(--sale); }
+.price-block { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.product-foot .price-now { font-size: 15.5px; }
+
+/* 상품 카드 할인 배지 */
+.promo-flag {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  background: var(--sale); color: #fff;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px rgba(194, 65, 12, .3);
+}
+.product-card.is-on-sale { border-color: var(--sale-border); }
+
+/* 상세 모달 */
+.modal-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+.modal-price .price-was { font-size: .62em; }
+.promo-pill {
+  display: inline-flex; align-items: center; align-self: center;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  background: var(--sale-soft); border: 1px solid var(--sale-border); color: var(--sale-deep);
+  font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.modal-promo-note {
+  width: fit-content; max-width: 100%; margin-top: -3px;
+  background: var(--sale-soft); border: 1px solid var(--sale-border); color: var(--sale-deep);
+  font-size: 12px; font-weight: 700; line-height: 1.45;
+  padding: 5px 10px; border-radius: 8px;
+}
+.line-total-was {
+  display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  text-decoration: line-through; text-decoration-thickness: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 장바구니 드로어 */
+.cart-unit { display: inline-flex; align-items: baseline; gap: 5px; }
+.cart-item-meta .price-was { font-size: 11.5px; }
+.cart-item-meta .price-now { font-size: 12px; }
+.cart-item-was {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-decoration: line-through; text-decoration-thickness: 1px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.cart-item-price.is-sale { color: var(--sale); }
+
+.summary-list .summary-discount dt { color: var(--sale-deep); font-weight: 700; }
+.summary-list .summary-discount dd { color: var(--sale); font-weight: 800; }
+
+@media (max-width: 560px) {
+  .promo-banner-inner { padding: 8px 14px; font-size: 11.5px; gap: 1px 8px; }
+  .promo-banner-sep { display: none; }
+  .promo-banner-detail { flex-basis: 100%; font-size: 11.5px; }
+  .product-foot .price-now { font-size: 14.5px; }
+  .product-foot .price-was { font-size: 10.5px; }
+  .promo-flag { top: 8px; right: 8px; font-size: 9.5px; padding: 3px 7px; }
+  .modal-promo-note { font-size: 11.5px; }
+  .promo-pill { height: 22px; font-size: 11px; }
+}

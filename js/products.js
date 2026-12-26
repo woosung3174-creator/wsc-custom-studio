@@ -1,6 +1,8 @@
 /* ============================================================
    WSC · CUSTOM STUDIO — 상품 데이터
    가격·설명·사진을 바꾸려면 이 파일만 수정하면 됩니다.
+   `price`는 정가(할인 종료 후 복귀 가격), `discount`는 기간 한정 할인 금액
+   (js/config.js의 WSC_PROMO.endAt 까지 자동 적용, 끝나면 자동으로 정가 복귀).
    ============================================================ */
 
 const COLORS = [
@@ -25,6 +27,7 @@ const PRODUCTS = [
     category: "bumper",
     categoryName: "범퍼",
     price: 3000,
+    discount: 500,
     badge: null,
     short: "탑로더 모서리를 감싸주는 맞춤 보호 범퍼",
     description:
@@ -48,6 +51,7 @@ const PRODUCTS = [
     category: "bumper",
     categoryName: "범퍼",
     price: 4000,
+    discount: 1000,
     badge: "인기",
     short: "PSA 등 등급카드(슬랩) 보호 · 전시용 컬러 범퍼",
     description:
@@ -71,6 +75,7 @@ const PRODUCTS = [
     category: "stand",
     categoryName: "스탠드",
     price: 5000,
+    discount: 1000,
     badge: null,
     short: "싱글 카드 · 탑로더 · 등급카드를 세워두는 거치 스탠드",
     description:
@@ -93,6 +98,7 @@ const PRODUCTS = [
     category: "box",
     categoryName: "보관함",
     price: 15000,
+    discount: 1000,
     badge: null,
     short: "탑로더를 대량으로 정리하는 전용 보관 박스",
     description:
@@ -116,6 +122,7 @@ const PRODUCTS = [
     category: "box",
     categoryName: "보관함",
     price: 15000,
+    discount: 1000,
     badge: "인기",
     short: "전면·측면 전시창이 있는 등급카드(슬랩) 보관함",
     description:
@@ -141,6 +148,7 @@ const PRODUCTS = [
     category: "necklace",
     categoryName: "목걸이",
     price: 30000,
+    discount: 1000,
     badge: "소량 커스텀",
     short: "등급카드(슬랩)를 목에 걸 수 있는 3D 프린팅 체인 목걸이",
     description:
@@ -163,6 +171,7 @@ const PRODUCTS = [
     category: "necklace",
     categoryName: "목걸이",
     price: 27000,
+    discount: 1000,
     badge: "소량 커스텀",
     short: "탑로더를 넣어 착용·전시할 수 있는 호환 체인 목걸이",
     description:

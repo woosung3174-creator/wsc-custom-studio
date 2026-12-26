@@ -57,6 +57,9 @@
     </div>
   </header>
 
+  <!-- ===================== PROMO BANNER (기간 한정 할인 · 종료 시 자동 숨김) ===================== -->
+  <div class="promo-banner" id="promoBanner" role="note" aria-label="기간 한정 할인 안내" hidden></div>
+
   <main id="top">
     <!-- ===================== HERO ===================== -->
     <section class="hero" aria-labelledby="heroTitle">
@@ -296,6 +299,7 @@
         <p class="modal-cat" id="modalCat"></p>
         <h2 class="modal-title" id="modalTitle"></h2>
         <p class="modal-price" id="modalPrice"></p>
+        <p class="modal-promo-note" id="modalPromoNote" hidden></p>
         <p class="modal-desc" id="modalDesc"></p>
         <ul class="modal-features" id="modalFeatures"></ul>
 
@@ -319,6 +323,7 @@
           <div class="modal-line-total">
             <span class="field-label">합계</span>
             <strong id="modalLineTotal">3,000원</strong>
+            <s class="line-total-was" id="modalLineTotalWas" hidden></s>
           </div>
         </div>
 
@@ -420,6 +425,11 @@
         <section class="drawer-section" aria-labelledby="summaryTitle">
           <h3 class="drawer-h3" id="summaryTitle">결제 예정 금액</h3>
           <dl class="summary-list">
+            <div id="sumRegularRow"><dt>상품 정가 합계</dt><dd id="sumRegular">0원</dd></div>
+            <div id="sumDiscountRow" class="summary-discount">
+              <dt><span id="sumDiscountLabel">신년 할인</span> <span class="muted" id="sumDiscountPeriod"></span></dt>
+              <dd id="sumDiscount">-0원</dd>
+            </div>
             <div><dt>상품 합계</dt><dd id="sumSubtotal">0원</dd></div>
             <div><dt>배송비 <span id="sumShipName" class="muted"></span></dt><dd id="sumShipping">0원</dd></div>
             <div class="summary-total"><dt>최종 결제 예정 금액</dt><dd id="sumTotal">0원</dd></div>

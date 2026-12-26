@@ -35,6 +35,30 @@
   ];
   const getShipping = (id) => shippingList.find((s) => s.id === id) || shippingList[0];
 
+  /* ---------- 기간 한정 할인 (js/config.js의 WSC_PROMO) ----------
+     가격은 항상 상품 ID로 현재 유효 가격을 다시 계산합니다.
+     (localStorage 장바구니에 저장된 값은 id·colorId·qty·memo뿐이라
+      기존 장바구니도 할인 시작/종료 시 자동으로 바른 가격이 됩니다.) */
+  const PROMO = (typeof WSC_PROMO !== "undefined" && WSC_PROMO) ? WSC_PROMO : null;
+
+  function promoActive(at) {
+    if (!PROMO || PROMO.enabled === false || !PROMO.endAt) return false;
+    const end = Date.parse(PROMO.endAt);
+    if (isNaN(end)) return false;
+    const now = (at === undefined ? Date.now() : new Date(at).getTime());
+    // "2027-01-31 23:59:59+09:00" 까지 = 2027-02-01 00:00:00 KST 직전까지 유효
+    return now <= end + 999;
+  }
+  function getDiscount(p) {
+    if (!p || !promoActive()) return 0;
+    const d = Math.max(0, parseInt(p.discount, 10) || 0);
+    return Math.min(d, p.price);
+  }
+  function getFinalPrice(p) { return p ? p.price - getDiscount(p) : 0; }
+  function promoBadgeText(d) {
+    return (PROMO.shortLabel || "할인") + " -" + d.toLocaleString("ko-KR") + "원";
+  }
+
   /* ---------- state ---------- */
   const state = {
     filter: loadJSON(STORAGE.filter, "all"),
@@ -82,6 +106,7 @@
     modalCat: $("#modalCat"),
     modalTitle: $("#modalTitle"),
     modalPrice: $("#modalPrice"),
+    modalPromoNote: $("#modalPromoNote"),
     modalDesc: $("#modalDesc"),
     modalFeatures: $("#modalFeatures"),
     colorSwatches: $("#colorSwatches"),
@@ -90,6 +115,7 @@
     qtyPlus: $("#qtyPlus"),
     qtyInput: $("#qtyInput"),
     modalLineTotal: $("#modalLineTotal"),
+    modalLineTotalWas: $("#modalLineTotalWas"),
     memoInput: $("#memoInput"),
     modalWarning: $("#modalWarning"),
     addToCartBtn: $("#addToCartBtn"),
@@ -115,9 +141,16 @@
     buyerReceive: $("#buyerReceive"),
     buyerExtra: $("#buyerExtra"),
     sumSubtotal: $("#sumSubtotal"),
+    sumRegular: $("#sumRegular"),
+    sumRegularRow: $("#sumRegularRow"),
+    sumDiscount: $("#sumDiscount"),
+    sumDiscountRow: $("#sumDiscountRow"),
+    sumDiscountLabel: $("#sumDiscountLabel"),
+    sumDiscountPeriod: $("#sumDiscountPeriod"),
     sumShipping: $("#sumShipping"),
     sumShipName: $("#sumShipName"),
     sumTotal: $("#sumTotal"),
+    promoBanner: $("#promoBanner"),
     orderSheet: $("#orderSheet"),
     copyOrderBtn: $("#copyOrderBtn"),
     copyFromPreview: $("#copyFromPreview"),
@@ -180,10 +213,24 @@
         ? '<span class="product-photo-count">사진 ' + p.images.length + "</span>"
         : "";
       const dots = COLORS.map((c) => '<i style="--c:' + c.hex + '"></i>').join("");
+      const disc = getDiscount(p);
+      const nowPrice = p.price - disc;
+      const promoFlag = disc > 0
+        ? '<span class="promo-flag">' + promoBadgeText(disc) + "</span>"
+        : "";
+      const priceHtml = disc > 0
+        ? '<div class="price-block">' +
+            '<s class="price-was">' + won(p.price) + "</s>" +
+            '<strong class="price-now is-sale">' + won(nowPrice) + "</strong>" +
+          "</div>"
+        : '<div class="price-block"><span class="product-price">' + won(p.price) + "</span></div>";
+      const hitLabel = p.name + " 상세 보기, " + won(nowPrice) +
+        (disc > 0 ? " (정가 " + won(p.price) + "에서 " + won(disc) + " 할인)" : "");
       return (
-        '<article class="product-card">' +
+        '<article class="product-card' + (disc > 0 ? " is-on-sale" : "") + '">' +
           '<div class="product-thumb">' +
             badge +
+            promoFlag +
             '<img src="' + p.images[0].src + '" alt="' + p.images[0].alt + '" loading="lazy" width="900" height="900" />' +
             countBadge +
           "</div>" +
@@ -193,12 +240,12 @@
               (nm.paren ? '<span class="paren">' + nm.paren + "</span>" : "") +
             "</h3>" +
             '<div class="product-foot">' +
-              '<span class="product-price">' + won(p.price) + "</span>" +
+              priceHtml +
               '<span class="product-colors" aria-label="4색상 선택 가능">' + dots + "</span>" +
             "</div>" +
           "</div>" +
           '<button class="card-hit" type="button" data-open-product="' + p.id +
-            '" aria-label="' + p.name + " 상세 보기, " + won(p.price) + '"></button>' +
+            '" aria-label="' + hitLabel + '"></button>' +
         "</article>"
       );
     }).join("");
@@ -256,6 +303,25 @@
      ============================================================ */
   function lockScroll() { document.body.classList.add("modal-open"); }
 
+  function renderModalPrice(p) {
+    const disc = getDiscount(p);
+    if (disc <= 0) {
+      el.modalPrice.innerHTML = '<span class="price-now">' + won(p.price) + "</span>";
+      if (el.modalPromoNote) el.modalPromoNote.hidden = true;
+      return;
+    }
+    el.modalPrice.innerHTML =
+      '<s class="price-was">' + won(p.price) + "</s>" +
+      '<strong class="price-now is-sale">' + won(p.price - disc) + "</strong>" +
+      '<span class="promo-pill">' + promoBadgeText(disc) + "</span>";
+    if (el.modalPromoNote) {
+      el.modalPromoNote.textContent =
+        (PROMO.period ? PROMO.period + " " : "") + PROMO.label +
+        " · 정가 " + won(p.price) + "에서 " + won(disc) + " 할인";
+      el.modalPromoNote.hidden = false;
+    }
+  }
+
   function openProductModal(productId) {
     const p = getProduct(productId);
     if (!p) return;
@@ -270,7 +336,7 @@
 
     el.modalCat.textContent = p.categoryName.toUpperCase();
     el.modalTitle.textContent = p.name;
-    el.modalPrice.textContent = won(p.price);
+    renderModalPrice(p);
     el.modalDesc.textContent = p.description;
     el.modalFeatures.innerHTML = (p.features || []).map((f) =>
       '<li class="' + (f.indexOf("※") === 0 ? "is-warn" : "") + '">' + f + "</li>"
@@ -344,7 +410,18 @@
     const p = getProduct(state.modal.productId);
     if (!p) return;
     const qty = state.modal.qty;
-    el.modalLineTotal.textContent = won(p.price * qty);
+    const nowTotal = getFinalPrice(p) * qty;
+    const wasTotal = p.price * qty;
+    el.modalLineTotal.textContent = won(nowTotal);
+    if (el.modalLineTotalWas) {
+      if (wasTotal > nowTotal) {
+        el.modalLineTotalWas.textContent = "정가 " + won(wasTotal);
+        el.modalLineTotalWas.hidden = false;
+      } else {
+        el.modalLineTotalWas.textContent = "";
+        el.modalLineTotalWas.hidden = true;
+      }
+    }
     el.qtyMinus.disabled = qty <= 1;
     el.qtyPlus.disabled = qty >= 99;
   }
@@ -635,10 +712,17 @@
   function persistCart() { saveJSON(STORAGE.cart, state.cart); }
 
   function cartCount() { return state.cart.reduce((n, it) => n + it.qty, 0); }
-  function cartSubtotal() {
+  function cartRegular() {
     return state.cart.reduce((sum, it) => {
       const p = getProduct(it.id);
       return sum + (p ? p.price * it.qty : 0);
+    }, 0);
+  }
+  // 상품 합계 = 현재 유효 할인가 기준 (할인 종료 후에는 자동으로 정가)
+  function cartSubtotal() {
+    return state.cart.reduce((sum, it) => {
+      const p = getProduct(it.id);
+      return sum + (p ? getFinalPrice(p) * it.qty : 0);
     }, 0);
   }
 
@@ -665,6 +749,7 @@
     );
     renderSummary();
     renderOrderSheet();
+    if (state.cart.length) el.fabTotal.textContent = won(calcTotals().total);
   });
 
   function updateFabVisibility() {
@@ -691,6 +776,14 @@
         const p = getProduct(it.id);
         const c = getColor(it.colorId);
         const img = p.images[0];
+        const disc = getDiscount(p);
+        const unit = p.price - disc;
+        const lineNow = unit * it.qty;
+        const lineWas = p.price * it.qty;
+        const unitHtml = disc > 0
+          ? '<s class="price-was">' + won(p.price) + "</s>" +
+            '<strong class="price-now is-sale">' + won(unit) + "</strong>"
+          : "<span>" + won(p.price) + "</span>";
         return (
           '<div class="cart-item" data-key="' + escapeAttr(it.key) + '">' +
             '<div class="cart-item-img"><img src="' + img.src + '" alt="' + escapeAttr(img.alt) + '" loading="lazy" /></div>' +
@@ -698,7 +791,7 @@
               '<p class="cart-item-name">' + p.name + "</p>" +
               '<p class="cart-item-meta">' +
                 '<span class="c-dot"><i style="--c:' + c.hex + '"></i>' + c.name + "</span>" +
-                "<span>" + won(p.price) + "</span>" +
+                '<span class="cart-unit">' + unitHtml + "</span>" +
               "</p>" +
               (it.memo ? '<p class="cart-item-memo">요청: ' + escapeHtml(it.memo) + "</p>" : "") +
               '<div class="cart-item-controls">' +
@@ -710,7 +803,8 @@
               "</div>" +
             "</div>" +
             '<div class="cart-item-right">' +
-              '<span class="cart-item-price">' + won(p.price * it.qty) + "</span>" +
+              (disc > 0 ? '<s class="cart-item-was">' + won(lineWas) + "</s>" : "") +
+              '<span class="cart-item-price' + (disc > 0 ? " is-sale" : "") + '">' + won(lineNow) + "</span>" +
               '<button class="cart-remove" type="button" data-cart-remove aria-label="' + escapeAttr(p.name) + ' 장바구니에서 삭제">삭제</button>' +
             "</div>" +
           "</div>"
@@ -773,14 +867,25 @@
 
   /* ---------- summary + order sheet ---------- */
   function calcTotals() {
+    const regular = cartRegular();
     const subtotal = cartSubtotal();
+    const discount = regular - subtotal;
     const shipping = getShipping(state.shipping);
     const fee = state.cart.length ? shipping.fee : 0;
-    return { subtotal: subtotal, fee: fee, total: subtotal + fee, shipping: shipping };
+    return { regular: regular, discount: discount, subtotal: subtotal, fee: fee, total: subtotal + fee, shipping: shipping };
   }
 
   function renderSummary() {
     const t = calcTotals();
+    const onSale = t.discount > 0;
+    if (el.sumRegularRow) el.sumRegularRow.hidden = !onSale;
+    if (el.sumDiscountRow) el.sumDiscountRow.hidden = !onSale;
+    if (onSale) {
+      if (el.sumRegular) el.sumRegular.textContent = won(t.regular);
+      if (el.sumDiscount) el.sumDiscount.textContent = "-" + won(t.discount);
+      if (el.sumDiscountLabel) el.sumDiscountLabel.textContent = (PROMO.cartLabel || "할인");
+      if (el.sumDiscountPeriod) el.sumDiscountPeriod.textContent = PROMO.period ? "(" + PROMO.period + ")" : "";
+    }
     el.sumSubtotal.textContent = won(t.subtotal);
     el.sumShipping.textContent = "+" + won(t.fee);
     el.sumShipName.textContent = state.cart.length ? "(" + t.shipping.name + ")" : "";
@@ -789,17 +894,29 @@
 
   function buildOrderSheet() {
     const t = calcTotals();
+    const onSale = t.discount > 0;
     const lines = [];
     lines.push("[ WSC · CUSTOM STUDIO 주문서 ]");
     lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━");
+    if (onSale) lines.push((PROMO.orderTag || "[할인 적용]") + " " + PROMO.label + " " + (PROMO.period || ""));
     lines.push("■ 주문 상품 (" + state.cart.length + "종 " + cartCount() + "개)");
     state.cart.forEach((it, idx) => {
       const p = getProduct(it.id);
       const c = getColor(it.colorId);
-      lines.push((idx + 1) + ". " + p.name + " / " + c.name + " / " + it.qty + "개 · " + won(p.price * it.qty));
+      const disc = getDiscount(p);
+      const unit = p.price - disc;
+      let line = (idx + 1) + ". " + p.name + " / " + c.name + " / " + it.qty + "개 · " + won(unit * it.qty);
+      if (disc > 0) {
+        line += " (" + (PROMO.cartLabel || "할인") + " -" + won(disc * it.qty) + ", 정가 " + won(p.price * it.qty) + ")";
+      }
+      lines.push(line);
       if (it.memo) lines.push("   요청: " + it.memo.replace(/\s*\n\s*/g, " / "));
     });
     lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━");
+    if (onSale) {
+      lines.push("· 상품 정가 합계: " + won(t.regular));
+      lines.push("· " + (PROMO.cartLabel || "할인") + ": -" + won(t.discount));
+    }
     lines.push("· 상품 합계: " + won(t.subtotal));
     lines.push("· 배송 방법: " + t.shipping.name + " (+" + won(t.fee) + ")");
     lines.push("· 최종 결제 예정 금액: " + won(t.total));
@@ -953,9 +1070,46 @@
   function escapeAttr(str) { return escapeHtml(str); }
 
   /* ============================================================
+     PROMO BANNER (기간 한정 할인 · 종료 시 자동 숨김)
+     ============================================================ */
+  function renderPromoBanner() {
+    if (!el.promoBanner) return;
+    const on = promoActive();
+    el.promoBanner.hidden = !on;
+    document.body.classList.toggle("has-promo", on);
+    if (!on) { el.promoBanner.innerHTML = ""; return; }
+    el.promoBanner.innerHTML =
+      '<div class="promo-banner-inner">' +
+        '<span class="promo-banner-main">' + PROMO.label + (PROMO.period ? " (" + PROMO.period + ")" : "") + "</span>" +
+        '<span class="promo-banner-sep" aria-hidden="true">·</span>' +
+        '<span class="promo-banner-detail">' + PROMO.detail + "</span>" +
+      "</div>";
+  }
+
+  // 페이지를 열어 둔 채 할인 종료 시각을 지나도 자동으로 정가로 돌아가게
+  let promoState = promoActive();
+  function refreshPromoState() {
+    const now = promoActive();
+    if (now === promoState) return;
+    promoState = now;
+    renderPromoBanner();
+    renderGrid();
+    if (!el.modal.hidden) {
+      const p = getProduct(state.modal.productId);
+      if (p) { renderModalPrice(p); updateModalTotal(); }
+    }
+    renderCart();
+  }
+  setInterval(refreshPromoState, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshPromoState();
+  });
+
+  /* ============================================================
      INIT
      ============================================================ */
   function init() {
+    renderPromoBanner();
     renderFilter();
     renderGrid();
     renderShipOptions();
@@ -965,5 +1119,15 @@
   init();
 
   // expose for quick checks
-  window.__wsc = { state: state, calcTotals: calcTotals, buildOrderSheet: buildOrderSheet, InquiryStore: InquiryStore, loadInquiries: loadInquiries };
+  window.__wsc = {
+    state: state,
+    calcTotals: calcTotals,
+    buildOrderSheet: buildOrderSheet,
+    InquiryStore: InquiryStore,
+    loadInquiries: loadInquiries,
+    promoActive: promoActive,
+    getDiscount: getDiscount,
+    getFinalPrice: getFinalPrice,
+    refreshPromoState: refreshPromoState
+  };
 })();

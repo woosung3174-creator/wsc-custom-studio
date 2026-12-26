@@ -51,8 +51,8 @@ const INQUIRY_API_URL = "https://wsc-inquiry-api.onrender.com/inquiries";
 ```
 index.html            페이지 본문
 css/style.css         스타일 (모바일 퍼스트 반응형)
-js/config.js          OPEN_KAKAO_URL · 배송비 · INQUIRY_API_URL 설정
-js/products.js        상품 7종 데이터 (이름·가격·사진·설명)
+js/config.js          OPEN_KAKAO_URL · 배송비 · INQUIRY_API_URL · 신년 기간 한정 할인(WSC_PROMO) 설정
+js/products.js        상품 7종 데이터 (이름·정가·할인액·사진·설명)
 js/app.js             필터 · 상세 모달 · 장바구니 · 주문서 로직
 assets/logo.svg       WSC 카드 슬랩 모노그램 로고
 assets/favicon*       파비콘
@@ -70,3 +70,4 @@ render.yaml           Render Blueprint (wsc-inquiry-api 웹서비스 정의)
 - 다른 상품 추가 문의 카드(그리드 마지막, 전체 필터에서만 표시): 의견 등록 → 모달 안 '남겨진 의견 (N건)' 목록에 최신순 표시
   (`INQUIRY_API_URL`이 비어 있으면 localStorage 저장, 현재는 Render 서버의 공용 게시판에 저장)
 - 탑로더 범퍼 갤러리 3장(3색 탑로더 범퍼 · 블랙 탑로더 범퍼 · 포스터 컷), 히어로 메인 사진은 3색 탑로더 범퍼
+- 신년 기념 할인 (`js/config.js`의 `WSC_PROMO`, `2027-01-31 23:59:59+09:00`까지 자동 적용 후 정가 복귀): 탑로더 범퍼 -500원 / 나머지 -1,000원. 상단 배너 · 카드/모달/장바구니 정가 취소선+할인가+배지 · 주문서 할인 표시. 종료 시각이 지나면 배너·배지·취소선이 모두 사라지고 정가로 자동 복원
