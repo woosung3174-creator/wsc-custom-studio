@@ -52,7 +52,7 @@ const INQUIRY_API_URL = "https://wsc-inquiry-api.onrender.com/inquiries";
 index.html            페이지 본문
 css/style.css         스타일 (모바일 퍼스트 반응형)
 js/config.js          OPEN_KAKAO_URL · 배송비 · INQUIRY_API_URL · 신년 기간 한정 할인(WSC_PROMO) 설정
-js/products.js        상품 7종 데이터 (이름·정가·할인액·사진·설명)
+js/products.js        상품 8종 데이터 (이름·정가·할인액·사진·설명)
 js/app.js             필터 · 상세 모달 · 장바구니 · 주문서 로직
 assets/logo.svg       WSC 카드 슬랩 모노그램 로고
 assets/favicon*       파비콘

@@ -53,13 +53,14 @@ const PRODUCTS = [
     price: 4000,
     discount: 1000,
     badge: "인기",
-    short: "PSA 등 등급카드(슬랩) 보호 · 전시용 컬러 범퍼",
+    short: "PSA 등 등급카드(슬랩) 보호 · 전시용 컬러 범퍼 (BRG는 로고 각인)",
     description:
-      "PSA 등 등급카드(슬랩) 케이스 보호·전시용 컬러 범퍼입니다. 주문 시 슬랩 규격(PSA/BRG 등) 메모 가능.",
+      "PSA 등 등급카드(슬랩) 케이스 보호·전시용 컬러 범퍼입니다. 주문 시 슬랩 규격(PSA/BRG 등) 메모 가능. (※ BRG 범퍼는 브랜드 로고 각인)",
     features: [
       "등급카드(슬랩) 외곽을 감싸는 컬러 범퍼",
       "PSA · BRG 등 슬랩 규격에 맞춰 제작",
-      "주문 메모에 슬랩 규격을 남겨주세요"
+      "주문 메모에 슬랩 규격을 남겨주세요",
+      "※ BRG 범퍼는 브랜드 로고 각인"
     ],
     memoPlaceholder: "예) PSA 슬랩용 3개 / BRG 슬랩용 1개",
     warning: null,
@@ -140,6 +141,31 @@ const PRODUCTS = [
       { src: "assets/images/slab-box-2.jpg", alt: "등급카드 보관함 정면 듀얼샷" },
       { src: "assets/images/slab-box-3.jpg", alt: "등급카드 보관함 내부 수납 분할샷" },
       { src: "assets/images/slab-box-4.jpg", alt: "등급카드 보관함 각도 분할샷" }
+    ]
+  },
+  {
+    id: "toploader-binder",
+    name: "슬라이드 탑로더 바인더 (범퍼 호환 X · 6장 슬라이드)",
+    category: "box",
+    categoryName: "보관함",
+    price: 14900,
+    discount: 1000,
+    badge: null,
+    short: "탑로더 6장을 슬라이드로 꺼내 쓰는 바인더형 보관함",
+    description:
+      "탑로더 6장을 슬라이드 방식으로 수납하는 바인더형 보관함입니다. 뚜껑에는 WSC 로고가 각인되어 있습니다. (※ 범퍼를 장착한 탑로더는 호환되지 않습니다.)",
+    features: [
+      "탑로더 6장 슬라이드 수납",
+      "바인더처럼 펼쳐 뽑아 쓰는 슬라이드 구조",
+      "뚜껑에 WSC 로고 각인",
+      "※ 범퍼를 장착한 탑로더는 호환되지 않습니다"
+    ],
+    memoPlaceholder: "예) 바인더 색상 관련 요청",
+    warning: "범퍼를 장착한 탑로더는 바인더에 호환되지 않습니다.",
+    images: [
+      { src: "assets/images/toploader-binder-1.jpg", alt: "WSC 로고가 각인된 슬라이드 탑로더 바인더 닫힌 모습" },
+      { src: "assets/images/toploader-binder-2.jpg", alt: "슬라이드 탑로더 바인더를 길게 펼친 모습" },
+      { src: "assets/images/toploader-binder-3.jpg", alt: "슬라이드 탑로더 바인더 후면·바닥면 구조" }
     ]
   },
   {
