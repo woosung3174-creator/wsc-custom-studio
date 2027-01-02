@@ -6,10 +6,9 @@
    ============================================================ */
 
 const COLORS = [
-  { id: "apricot", name: "살구", hex: "#F2C6A0" },
-  { id: "green",   name: "초록", hex: "#4E8B63" },
-  { id: "white",   name: "흰색", hex: "#FFFFFF" },
-  { id: "orange",  name: "주황", hex: "#EC7D32" }
+  { id: "black", name: "검정", hex: "#1B1C1E" },
+  { id: "white", name: "흰색", hex: "#FFFFFF" },
+  { id: "pink",  name: "핑크", hex: "#EC8FB1" }
 ];
 
 const CATEGORIES = [
@@ -35,7 +34,7 @@ const PRODUCTS = [
     features: [
       "탑로더 외곽에 맞춘 3D 프린팅 맞춤 설계",
       "모서리 충격 · 스크래치 완화",
-      "살구 · 초록 · 흰색 · 주황 4색상"
+      "검정 · 흰색 · 핑크 3색상"
     ],
     memoPlaceholder: "예) 탑로더 종류(Ultra PRO 등) 관련 요청",
     warning: null,
@@ -230,7 +229,7 @@ const INQUIRY_CARD = {
 const WSC_INFO = {
   material: "필라멘트 (3D 프린터 직접 제작)",
   order: "상시 주문",
-  colors: "살구 · 초록 · 흰색 · 주황",
+  colors: "검정 · 흰색 · 핑크",
   shipping: "반값택배 2,000원 / 일반택배 4,000원",
   custom: "원하시는 상품 따로 주문제작도 가능",
   refund: "배송 중 파손 시 환불 가능 · 단순 변심 / 본인 과실 환불 불가"

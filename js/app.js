@@ -241,7 +241,7 @@
             "</h3>" +
             '<div class="product-foot">' +
               priceHtml +
-              '<span class="product-colors" aria-label="4색상 선택 가능">' + dots + "</span>" +
+              '<span class="product-colors" aria-label="' + COLORS.length + '색상 선택 가능">' + dots + "</span>" +
             "</div>" +
           "</div>" +
           '<button class="card-hit" type="button" data-open-product="' + p.id +

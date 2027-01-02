@@ -11,10 +11,13 @@
   --card: #FFFFFF;
   --border: #E4DFD5;
   --border-strong: #D2CBBD;
-  --apricot: #F2C6A0;
-  --green: #4E8B63;
-  --white: #FFFFFF;
-  --orange: #EC7D32;
+  /* UI 강조색 (브랜드 오렌지) */
+  --accent-soft: #F2C6A0;
+  --accent: #EC7D32;
+  /* 상품 색상 (검정 · 흰색 · 핑크) */
+  --c-black: #1B1C1E;
+  --c-white: #FFFFFF;
+  --c-pink: #EC8FB1;
   --kakao: #FEE500;
   --radius-sm: 10px;
   --radius: 16px;
@@ -184,7 +187,7 @@ ul, ol { padding: 0; list-style: none; }
   padding: 9px 12px; border-radius: 10px; transform: rotate(-5deg); text-align: center;
   box-shadow: 0 8px 20px rgba(26, 26, 26, .22);
 }
-.hero-stamp span { color: var(--orange); }
+.hero-stamp span { color: var(--accent); }
 
 /* ============================ SECTIONS ============================ */
 .section { max-width: 1160px; margin: 0 auto; padding: 56px 20px 12px; }
@@ -239,7 +242,7 @@ ul, ol { padding: 0; list-style: none; }
   background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 700;
   padding: 4px 8px; border-radius: 999px; letter-spacing: .02em;
 }
-.product-badge--custom { background: var(--orange); }
+.product-badge--custom { background: var(--accent); }
 .product-photo-count {
   position: absolute; right: 8px; bottom: 8px; background: rgba(26, 26, 26, .66); color: #fff;
   font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 999px;
@@ -289,7 +292,7 @@ ul, ol { padding: 0; list-style: none; }
 }
 .notice-icon {
   flex: none; width: 38px; height: 38px; border-radius: 50%; background: #fff;
-  border: 1px solid var(--border); display: grid; place-items: center; color: var(--orange);
+  border: 1px solid var(--border); display: grid; place-items: center; color: var(--accent);
 }
 .notice-icon svg { width: 20px; height: 20px; }
 .notice-box h3 { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
@@ -318,7 +321,7 @@ ul, ol { padding: 0; list-style: none; }
 }
 .tick-list li::before {
   content: ""; position: absolute; left: 2px; top: 7px; width: 6px; height: 6px;
-  border-radius: 50%; background: var(--orange);
+  border-radius: 50%; background: var(--accent);
 }
 .tick-list li strong { color: var(--ink); font-weight: 800; margin-right: 6px; }
 
@@ -367,7 +370,7 @@ ul, ol { padding: 0; list-style: none; }
 .fab-cart svg { width: 20px; height: 20px; flex: none; }
 .fab-cart-count {
   min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px;
-  background: var(--orange); color: #fff; display: inline-grid; place-items: center;
+  background: var(--accent); color: #fff; display: inline-grid; place-items: center;
   font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 .fab-cart-total {
@@ -455,7 +458,7 @@ body.is-modal-open .fab-cart { opacity: 0; pointer-events: none; }
   content: ""; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink);
 }
 .modal-features li.is-warn { color: #8A4A16; font-weight: 600; }
-.modal-features li.is-warn::before { background: var(--orange); }
+.modal-features li.is-warn::before { background: var(--accent); }
 
 .field-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .field-group--row { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 14px; }
@@ -831,10 +834,10 @@ input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--in
 }
 .promo-banner-main {
   display: inline-flex; align-items: center; gap: 7px;
-  color: var(--apricot); font-weight: 800; white-space: nowrap;
+  color: var(--accent-soft); font-weight: 800; white-space: nowrap;
 }
 .promo-banner-main::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--orange);
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
   box-shadow: 0 0 0 3px rgba(236, 125, 50, .24); flex: none;
 }
 .promo-banner-sep { color: #8E8A82; font-weight: 700; }
